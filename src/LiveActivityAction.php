@@ -15,7 +15,8 @@ final class LiveActivityAction
         string $type,
         string $url,
         ?string $method = null,
-        ?array $body = null
+        ?array $body = null,
+        ?bool $dismissAfterAction = null
     ): array {
         return array_filter(
             [
@@ -24,6 +25,7 @@ final class LiveActivityAction
                 'url' => $url,
                 'method' => $method,
                 'body' => $body,
+                'dismiss_after_action' => $dismissAfterAction,
             ],
             static fn (mixed $value): bool => $value !== null
         );

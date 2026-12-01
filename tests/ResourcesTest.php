@@ -310,6 +310,36 @@ final class ResourcesTest extends TestCase
         $this->assertTrue($action->valid());
     }
 
+    public function testLiveActivityActionHelperSendsAppUrlAndDismissAfterAction(): void
+    {
+        $payload = LiveActivityAction::make(
+            title: 'Open Claude',
+            type: 'open_url',
+            url: 'claude://code',
+            dismissAfterAction: true,
+        );
+
+        $this->assertSame([
+            'title' => 'Open Claude',
+            'type' => 'open_url',
+            'url' => 'claude://code',
+            'dismiss_after_action' => true,
+        ], $payload);
+        $this->assertArrayNotHasKey(
+            'dismiss_after_action',
+            LiveActivityAction::make(title: 'Open', type: 'open_url', url: 'spotify://')
+        );
+
+        $action = new GeneratedLiveActivityAction([
+            'title' => 'Open Claude',
+            'type' => LiveActivityActionType::OPEN_URL,
+            'url' => 'claude://code',
+            'dismissAfterAction' => true,
+        ]);
+        $this->assertTrue($action->valid());
+        $this->assertTrue($action->getDismissAfterAction());
+    }
+
     public function testNotificationsMapsChannelsToTarget(): void
     {
         $captured = [];

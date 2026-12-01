@@ -61,6 +61,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => 'string',
         'type' => '\ActivitySmith\Generated\Model\LiveActivityActionType',
         'url' => 'string',
+        'dismissAfterAction' => 'bool',
         'method' => '\ActivitySmith\Generated\Model\LiveActivityWebhookMethod',
         'body' => 'object'
     ];
@@ -76,6 +77,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => null,
         'type' => null,
         'url' => 'uri',
+        'dismissAfterAction' => null,
         'method' => null,
         'body' => null
     ];
@@ -89,6 +91,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => false,
         'type' => false,
         'url' => false,
+        'dismissAfterAction' => false,
         'method' => false,
         'body' => false
     ];
@@ -182,6 +185,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => 'title',
         'type' => 'type',
         'url' => 'url',
+        'dismissAfterAction' => 'dismiss_after_action',
         'method' => 'method',
         'body' => 'body'
     ];
@@ -195,6 +199,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => 'setTitle',
         'type' => 'setType',
         'url' => 'setUrl',
+        'dismissAfterAction' => 'setDismissAfterAction',
         'method' => 'setMethod',
         'body' => 'setBody'
     ];
@@ -208,6 +213,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         'title' => 'getTitle',
         'type' => 'getType',
         'url' => 'getUrl',
+        'dismissAfterAction' => 'getDismissAfterAction',
         'method' => 'getMethod',
         'body' => 'getBody'
     ];
@@ -272,6 +278,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
         $this->setIfExists('title', $data ?? [], null);
         $this->setIfExists('type', $data ?? [], null);
         $this->setIfExists('url', $data ?? [], null);
+        $this->setIfExists('dismissAfterAction', $data ?? [], null);
         $this->setIfExists('method', $data ?? [], null);
         $this->setIfExists('body', $data ?? [], null);
     }
@@ -394,7 +401,7 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
     /**
      * Sets url
      *
-     * @param string $url Action URL. For open_url, use an HTTP or HTTPS URL or a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut. For webhook, use an HTTPS URL called by the ActivitySmith backend.
+     * @param string $url Action URL. For open_url, use an HTTP or HTTPS URL, a shortcuts://run-shortcut?name=... URL that runs a specific iPhone Shortcut, or an installed app's custom URL scheme, such as spotify:// or spotify:track:123. Custom app schemes need the target app installed and have no web fallback. Unsafe schemes and ActivitySmith's own scheme are blocked. For webhook, use an HTTPS URL called by the ActivitySmith backend.
      *
      * @return self
      */
@@ -404,6 +411,33 @@ class LiveActivityAction implements ModelInterface, ArrayAccess, \JsonSerializab
             throw new \InvalidArgumentException('non-nullable url cannot be null');
         }
         $this->container['url'] = $url;
+
+        return $this;
+    }
+
+    /**
+     * Gets dismissAfterAction
+     *
+     * @return bool|null
+     */
+    public function getDismissAfterAction()
+    {
+        return $this->container['dismissAfterAction'];
+    }
+
+    /**
+     * Sets dismissAfterAction
+     *
+     * @param bool|null $dismissAfterAction Ends the Live Activity after the button opens its URL. Used only when type=open_url. Defaults to false.
+     *
+     * @return self
+     */
+    public function setDismissAfterAction($dismissAfterAction)
+    {
+        if (is_null($dismissAfterAction)) {
+            throw new \InvalidArgumentException('non-nullable dismissAfterAction cannot be null');
+        }
+        $this->container['dismissAfterAction'] = $dismissAfterAction;
 
         return $this;
     }
