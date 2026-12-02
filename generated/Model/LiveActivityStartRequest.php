@@ -285,7 +285,7 @@ class LiveActivityStartRequest implements ModelInterface, ArrayAccess, \JsonSeri
      * @param mixed[] $data Associated array of property values
      *                      initializing the model
      */
-    public function __construct(array $data = null)
+    public function __construct(?array $data = null)
     {
         $this->setIfExists('metadata', $data ?? [], null);
         $this->setIfExists('contentState', $data ?? [], null);

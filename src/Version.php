@@ -6,7 +6,7 @@ namespace ActivitySmith;
 
 final class Version
 {
-    public const VERSION = '1.17.1';
+    public const VERSION = '1.17.2';
 
     private function __construct()
     {
