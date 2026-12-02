@@ -10,6 +10,8 @@ Install the ActivitySmith PHP SDK with Composer:
 composer require activitysmith/activitysmith
 ```
 
+Building with Laravel? Use the [Laravel SDK](https://activitysmith.com/docs/sdks/laravel), which adds notification channels and works with Laravel's test fakes.
+
 ## Quickstart
 
 1. [Create an API key](https://activitysmith.com/app/keys)
@@ -847,6 +849,28 @@ Pass `includeInactive` to also list devices that can no longer receive deliverie
 $activitysmith->devices->list(includeInactive: true);
 ```
 
+## HTTP Options
+
+Pass [Guzzle client options](https://docs.guzzlephp.org/en/stable/request-options.html) as the second argument, for example to limit how long a request may take, in seconds:
+
+```php
+$activitysmith = new ActivitySmith($_ENV['ACTIVITYSMITH_API_KEY'], ['timeout' => 10]);
+```
+
+In your tests, pass a `handler` that answers without sending anything:
+
+```php
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\Psr7\Response;
+
+$handler = new MockHandler([new Response(200, [], '{"success": true}')]);
+$activitysmith = new ActivitySmith('test', ['handler' => $handler]);
+
+$activitysmith->notifications->send(title: 'Hello');
+
+echo $handler->getLastRequest()->getBody(); // {"title":"Hello"}
+```
+
 ## Error Handling
 
 Wrap SDK calls with `try/catch`:
@@ -864,3 +888,7 @@ try {
 ### [Packagist](https://packagist.org/packages/activitysmith/activitysmith)
 
 Install the ActivitySmith PHP SDK from Packagist
+
+### [Laravel SDK](https://activitysmith.com/docs/sdks/laravel)
+
+Send Push Notifications and Live Activities from Laravel notifications
