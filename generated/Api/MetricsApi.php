@@ -550,7 +550,7 @@ class MetricsApi
         if (isset($metricValueUpdateRequest)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($metricValueUpdateRequest));
+                $httpBody = \json_encode(ObjectSerializer::sanitizeForSerialization($metricValueUpdateRequest), JSON_THROW_ON_ERROR);
             } else {
                 $httpBody = $metricValueUpdateRequest;
             }
@@ -571,7 +571,7 @@ class MetricsApi
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = \json_encode($formParams, JSON_THROW_ON_ERROR);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -1023,7 +1023,7 @@ class MetricsApi
         if (isset($metricUpsertRequest)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($metricUpsertRequest));
+                $httpBody = \json_encode(ObjectSerializer::sanitizeForSerialization($metricUpsertRequest), JSON_THROW_ON_ERROR);
             } else {
                 $httpBody = $metricUpsertRequest;
             }
@@ -1044,7 +1044,7 @@ class MetricsApi
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = \json_encode($formParams, JSON_THROW_ON_ERROR);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);

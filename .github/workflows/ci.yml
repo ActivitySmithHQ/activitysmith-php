@@ -8,6 +8,11 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    name: Guzzle ${{ matrix.guzzle }}
+
+    strategy:
+      matrix:
+        guzzle: ["7", "8"]
 
     steps:
       - uses: actions/checkout@v5
@@ -17,7 +22,7 @@ jobs:
           php-version: '8.3'
 
       - name: Install dependencies
-        run: composer install --no-interaction --prefer-dist
+        run: composer update --no-interaction --prefer-dist --with "guzzlehttp/guzzle:^${{ matrix.guzzle }}.0"
 
       - name: Validate composer config
         run: composer validate --strict

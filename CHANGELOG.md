@@ -1,3 +1,7 @@
+## 1.17.1
+
+Supports Guzzle 8, so the SDK installs in new Laravel 13 applications. You can also pass Guzzle client options as the second argument, for example `new ActivitySmith($apiKey, ['timeout' => 10])`, or a `handler` that answers requests in your tests.
+
 ## 1.17.0
 
 Live Activity `open_url` buttons can now open installed apps through their URL scheme, such as `spotify://` or `claude://code`. Pass `dismissAfterAction: true` to `LiveActivityAction::make()` on an `open_url` button to end the Live Activity when someone taps it.

@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace ActivitySmith;
 
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Exception\TransferException;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use InvalidArgumentException;
@@ -34,7 +37,10 @@ final class ActivitySmith
 
     private $appIconBadges;
 
-    public function __construct(string $apiKey)
+    /**
+     * @param array<string,mixed> $httpOptions Guzzle client options, such as `timeout`, `proxy`, or a `handler`.
+     */
+    public function __construct(string $apiKey, array $httpOptions = [])
     {
         if ($apiKey === '') {
             throw new InvalidArgumentException('ActivitySmith: apiKey is required');
@@ -55,14 +61,15 @@ final class ActivitySmith
         // The API reads boolean query parameters as "true" / "false", not 1 / 0.
         $configuration->setBooleanFormatForQueryString($configurationClass::BOOLEAN_FORMAT_STRING);
 
-        $stack = HandlerStack::create();
+        $stack = HandlerStack::create($httpOptions['handler'] ?? null);
+        $stack->push(self::connectionErrors());
         $stack->push(Middleware::mapRequest(
             static fn ($request) => $request->withHeader(
                 self::SDK_HEADER_NAME,
                 'php-v' . Version::VERSION
             )
         ));
-        $httpClient = new Client(['handler' => $stack]);
+        $httpClient = new Client(['handler' => $stack] + $httpOptions);
 
         $this->notifications = new Notifications(new $pushApiClass($httpClient, $configuration));
         $this->liveActivities = new LiveActivities(new $liveApiClass($httpClient, $configuration));
@@ -83,6 +90,25 @@ final class ActivitySmith
         }
 
         return $this->appIconBadges->updateAppIconBadgeCount($request);
+    }
+
+    /**
+     * The generated client turns Guzzle 7's exceptions into ApiException. Guzzle 8 has more classes
+     * for requests without a response, such as read timeouts, so pass those on as connection errors.
+     */
+    private static function connectionErrors(): callable
+    {
+        return static fn (callable $handler) => static fn ($request, array $options) => $handler($request, $options)->then(
+            null,
+            static function (\Throwable $error) use ($request): void {
+                $hasResponse = $error instanceof RequestException && method_exists($error, 'getResponse');
+                if ($error instanceof TransferException && !$error instanceof ConnectException && !$hasResponse) {
+                    throw new ConnectException($error->getMessage(), $request, $error);
+                }
+
+                throw $error;
+            }
+        );
     }
 
     private function assertGeneratedClientIsPresent(): void
