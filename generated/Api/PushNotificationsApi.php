@@ -584,7 +584,7 @@ class PushNotificationsApi
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = \json_encode($formParams, JSON_THROW_ON_ERROR);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -1141,7 +1141,7 @@ class PushNotificationsApi
         if (isset($pushNotificationReplaceRequest)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($pushNotificationReplaceRequest));
+                $httpBody = \json_encode(ObjectSerializer::sanitizeForSerialization($pushNotificationReplaceRequest), JSON_THROW_ON_ERROR);
             } else {
                 $httpBody = $pushNotificationReplaceRequest;
             }
@@ -1162,7 +1162,7 @@ class PushNotificationsApi
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = \json_encode($formParams, JSON_THROW_ON_ERROR);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
@@ -1626,7 +1626,7 @@ class PushNotificationsApi
         if (isset($pushNotificationRequest)) {
             if (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the body
-                $httpBody = \GuzzleHttp\Utils::jsonEncode(ObjectSerializer::sanitizeForSerialization($pushNotificationRequest));
+                $httpBody = \json_encode(ObjectSerializer::sanitizeForSerialization($pushNotificationRequest), JSON_THROW_ON_ERROR);
             } else {
                 $httpBody = $pushNotificationRequest;
             }
@@ -1647,7 +1647,7 @@ class PushNotificationsApi
 
             } elseif (stripos($headers['Content-Type'], 'application/json') !== false) {
                 # if Content-Type contains "application/json", json_encode the form parameters
-                $httpBody = \GuzzleHttp\Utils::jsonEncode($formParams);
+                $httpBody = \json_encode($formParams, JSON_THROW_ON_ERROR);
             } else {
                 // for HTTP post (form)
                 $httpBody = ObjectSerializer::buildQuery($formParams);
