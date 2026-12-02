@@ -458,7 +458,7 @@ class PushNotificationReplaceRequest implements ModelInterface, ArrayAccess, \Js
     /**
      * Sets message
      *
-     * @param string|null $message message
+     * @param string|null $message Optional message body. Apple limits a notification to 4 KB, so a longer message is shortened on the device. Notification history keeps the full text.
      *
      * @return self
      */
@@ -641,7 +641,7 @@ class PushNotificationReplaceRequest implements ModelInterface, ArrayAccess, \Js
     /**
      * Sets payload
      *
-     * @param object|null $payload payload
+     * @param object|null $payload Optional custom JSON delivered with the notification. It counts toward Apple's 4 KB limit. Use `metadata` for details that only need to appear in the app.
      *
      * @return self
      */
