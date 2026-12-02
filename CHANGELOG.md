@@ -1,3 +1,7 @@
+## 1.17.2
+
+Fixes the deprecation messages that PHP 8.4 and newer showed when you used the SDK, for example in Laravel's `tinker`.
+
 ## 1.17.1
 
 Supports Guzzle 8, so the SDK installs in new Laravel 13 applications. You can also pass Guzzle client options as the second argument, for example `new ActivitySmith($apiKey, ['timeout' => 10])`, or a `handler` that answers requests in your tests.
