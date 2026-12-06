@@ -66,7 +66,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => 'string[]',
         'target' => '\ActivitySmith\Generated\Model\ChannelTarget',
         'tags' => 'string[]',
-        'sound' => 'string'
+        'sound' => 'string',
+        'relevanceScore' => 'float'
     ];
 
     /**
@@ -85,7 +86,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => null,
         'target' => null,
         'tags' => null,
-        'sound' => null
+        'sound' => null,
+        'relevanceScore' => null
     ];
 
     /**
@@ -102,7 +104,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => false,
         'target' => false,
         'tags' => false,
-        'sound' => false
+        'sound' => false,
+        'relevanceScore' => false
     ];
 
     /**
@@ -199,7 +202,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => 'channels',
         'target' => 'target',
         'tags' => 'tags',
-        'sound' => 'sound'
+        'sound' => 'sound',
+        'relevanceScore' => 'relevance_score'
     ];
 
     /**
@@ -216,7 +220,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => 'setChannels',
         'target' => 'setTarget',
         'tags' => 'setTags',
-        'sound' => 'setSound'
+        'sound' => 'setSound',
+        'relevanceScore' => 'setRelevanceScore'
     ];
 
     /**
@@ -233,7 +238,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'channels' => 'getChannels',
         'target' => 'getTarget',
         'tags' => 'getTags',
-        'sound' => 'getSound'
+        'sound' => 'getSound',
+        'relevanceScore' => 'getRelevanceScore'
     ];
 
     /**
@@ -302,6 +308,7 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         $this->setIfExists('target', $data ?? [], null);
         $this->setIfExists('tags', $data ?? [], null);
         $this->setIfExists('sound', $data ?? [], null);
+        $this->setIfExists('relevanceScore', $data ?? [], null);
     }
 
     /**
@@ -348,6 +355,14 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
 
         if (!is_null($this->container['sound']) && (mb_strlen($this->container['sound']) < 1)) {
             $invalidProperties[] = "invalid value for 'sound', the character length must be bigger than or equal to 1.";
+        }
+
+        if (!is_null($this->container['relevanceScore']) && ($this->container['relevanceScore'] > 100)) {
+            $invalidProperties[] = "invalid value for 'relevanceScore', must be smaller than or equal to 100.";
+        }
+
+        if (!is_null($this->container['relevanceScore']) && ($this->container['relevanceScore'] < 0)) {
+            $invalidProperties[] = "invalid value for 'relevanceScore', must be bigger than or equal to 0.";
         }
 
         return $invalidProperties;
@@ -620,6 +635,41 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         }
 
         $this->container['sound'] = $sound;
+
+        return $this;
+    }
+
+    /**
+     * Gets relevanceScore
+     *
+     * @return float|null
+     */
+    public function getRelevanceScore()
+    {
+        return $this->container['relevanceScore'];
+    }
+
+    /**
+     * Sets relevanceScore
+     *
+     * @param float|null $relevanceScore Optional order when several Live Activities run at once, from 0 to 100. iOS shows the Live Activity with the highest score in the Dynamic Island and first on the Lock Screen. It changes only the order, never delivery. Omit it to keep the stream's current score; a stream without one uses the iOS default order. The score carries over when the stream starts a new Live Activity.
+     *
+     * @return self
+     */
+    public function setRelevanceScore($relevanceScore)
+    {
+        if (is_null($relevanceScore)) {
+            throw new \InvalidArgumentException('non-nullable relevanceScore cannot be null');
+        }
+
+        if (($relevanceScore > 100)) {
+            throw new \InvalidArgumentException('invalid value for $relevanceScore when calling LiveActivityStreamRequest., must be smaller than or equal to 100.');
+        }
+        if (($relevanceScore < 0)) {
+            throw new \InvalidArgumentException('invalid value for $relevanceScore when calling LiveActivityStreamRequest., must be bigger than or equal to 0.');
+        }
+
+        $this->container['relevanceScore'] = $relevanceScore;
 
         return $this;
     }
