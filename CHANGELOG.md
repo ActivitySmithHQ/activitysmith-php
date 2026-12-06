@@ -1,3 +1,7 @@
+## 1.18.0
+
+Adds `relevance_score` to Live Activity start, update, and stream requests, so the Live Activity with the highest score shows first in the Dynamic Island and on the Lock Screen.
+
 ## 1.17.2
 
 Fixes the deprecation messages that PHP 8.4 and newer showed when you used the SDK, for example in Laravel's `tinker`.

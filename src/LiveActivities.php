@@ -48,7 +48,8 @@ final class LiveActivities
         array|\stdClass|null $metadata = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $timerStartAt = null,
-        string|\DateTimeInterface|null $timerEndAt = null
+        string|\DateTimeInterface|null $timerEndAt = null,
+        int|float|null $relevanceScore = null
     ): mixed
     {
         $request = $this->buildRequest($request, $contentState, [
@@ -79,6 +80,7 @@ final class LiveActivities
             'tags' => $tags,
             'metadata' => $metadata,
             'sound' => $sound,
+            'relevance_score' => $relevanceScore,
         ]);
 
         $request = Metadata::normalizeRequest($request);
@@ -111,7 +113,8 @@ final class LiveActivities
         array|\stdClass|null $metadata = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $timerStartAt = null,
-        string|\DateTimeInterface|null $timerEndAt = null
+        string|\DateTimeInterface|null $timerEndAt = null,
+        int|float|null $relevanceScore = null
     ): mixed
     {
         $request = $this->buildRequest($request, $contentState, [
@@ -138,6 +141,7 @@ final class LiveActivities
             'tags' => $tags,
             'metadata' => $metadata,
             'sound' => $sound,
+            'relevance_score' => $relevanceScore,
             'action' => $action,
             'secondary_action' => $secondaryAction,
         ]);
@@ -234,7 +238,8 @@ final class LiveActivities
         array|\stdClass|null $metadata = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $timerStartAt = null,
-        string|\DateTimeInterface|null $timerEndAt = null
+        string|\DateTimeInterface|null $timerEndAt = null,
+        int|float|null $relevanceScore = null
     ): mixed
     {
         $request = $this->buildRequest($request, $contentState, [
@@ -265,6 +270,7 @@ final class LiveActivities
             'tags' => $tags,
             'metadata' => $metadata,
             'sound' => $sound,
+            'relevance_score' => $relevanceScore,
         ]);
 
         $request = Metadata::normalizeRequest($request);
