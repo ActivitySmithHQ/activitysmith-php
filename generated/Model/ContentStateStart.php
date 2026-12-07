@@ -1188,7 +1188,7 @@ class ContentStateStart implements ModelInterface, ArrayAccess, \JsonSerializabl
     /**
      * Sets stepColors
      *
-     * @param string[]|null $stepColors Optional. Colors for completed steps. When used with segmented_progress, the array length should match current_step.
+     * @param string[]|null $stepColors Optional. Colors for completed steps. With segmented_progress, send at least current_step colors and at most number_of_steps. Only the first current_step colors are shown.
      *
      * @return self
      */
