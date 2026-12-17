@@ -1240,7 +1240,7 @@ class PushNotificationsApi
      *
      * @throws \ActivitySmith\Generated\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return \ActivitySmith\Generated\Model\PushNotificationResponse|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\BillingBlockedError|\ActivitySmith\Generated\Model\ForbiddenError|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\NoRecipientsError|\ActivitySmith\Generated\Model\SendPushNotification429Response
+     * @return \ActivitySmith\Generated\Model\PushNotificationResponse|\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\BillingBlockedError|\ActivitySmith\Generated\Model\ForbiddenError|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\NoRecipientsError|\ActivitySmith\Generated\Model\SendPushNotification429Response
      */
     public function sendPushNotification($pushNotificationRequest, string $contentType = self::contentTypes['sendPushNotification'][0])
     {
@@ -1258,7 +1258,7 @@ class PushNotificationsApi
      *
      * @throws \ActivitySmith\Generated\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of \ActivitySmith\Generated\Model\PushNotificationResponse|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\BillingBlockedError|\ActivitySmith\Generated\Model\ForbiddenError|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\NoRecipientsError|\ActivitySmith\Generated\Model\SendPushNotification429Response, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \ActivitySmith\Generated\Model\PushNotificationResponse|\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\BillingBlockedError|\ActivitySmith\Generated\Model\ForbiddenError|\ActivitySmith\Generated\Model\BadRequestError|\ActivitySmith\Generated\Model\NoRecipientsError|\ActivitySmith\Generated\Model\SendPushNotification429Response, HTTP status code, HTTP response headers (array of strings)
      */
     public function sendPushNotificationWithHttpInfo($pushNotificationRequest, string $contentType = self::contentTypes['sendPushNotification'][0])
     {
@@ -1324,6 +1324,33 @@ class PushNotificationsApi
 
                     return [
                         ObjectSerializer::deserialize($content, '\ActivitySmith\Generated\Model\PushNotificationResponse', []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
+                case 202:
+                    if ('\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse' === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ('\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse' !== 'string') {
+                            try {
+                                $content = json_decode($content, false, 512, JSON_THROW_ON_ERROR);
+                            } catch (\JsonException $exception) {
+                                throw new ApiException(
+                                    sprintf(
+                                        'Error JSON decoding server response (%s)',
+                                        $request->getUri()
+                                    ),
+                                    $statusCode,
+                                    $response->getHeaders(),
+                                    $content
+                                );
+                            }
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, '\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse', []),
                         $response->getStatusCode(),
                         $response->getHeaders()
                     ];
@@ -1525,6 +1552,14 @@ class PushNotificationsApi
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
                         '\ActivitySmith\Generated\Model\PushNotificationResponse',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    break;
+                case 202:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\ActivitySmith\Generated\Model\ScheduledSendAcceptedResponse',
                         $e->getResponseHeaders()
                     );
                     $e->setResponseObject($data);

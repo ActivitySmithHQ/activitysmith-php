@@ -70,7 +70,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => 'int',
         'sound' => 'string',
         'target' => '\ActivitySmith\Generated\Model\ChannelTarget',
-        'tags' => 'string[]'
+        'tags' => 'string[]',
+        'sendAt' => '\DateTime',
+        'sendInSeconds' => 'int'
     ];
 
     /**
@@ -94,7 +96,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => null,
         'sound' => null,
         'target' => null,
-        'tags' => null
+        'tags' => null,
+        'sendAt' => 'date-time',
+        'sendInSeconds' => null
     ];
 
     /**
@@ -116,7 +120,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => false,
         'sound' => false,
         'target' => false,
-        'tags' => false
+        'tags' => false,
+        'sendAt' => false,
+        'sendInSeconds' => false
     ];
 
     /**
@@ -218,7 +224,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => 'badge',
         'sound' => 'sound',
         'target' => 'target',
-        'tags' => 'tags'
+        'tags' => 'tags',
+        'sendAt' => 'send_at',
+        'sendInSeconds' => 'send_in_seconds'
     ];
 
     /**
@@ -240,7 +248,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => 'setBadge',
         'sound' => 'setSound',
         'target' => 'setTarget',
-        'tags' => 'setTags'
+        'tags' => 'setTags',
+        'sendAt' => 'setSendAt',
+        'sendInSeconds' => 'setSendInSeconds'
     ];
 
     /**
@@ -262,7 +272,9 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         'badge' => 'getBadge',
         'sound' => 'getSound',
         'target' => 'getTarget',
-        'tags' => 'getTags'
+        'tags' => 'getTags',
+        'sendAt' => 'getSendAt',
+        'sendInSeconds' => 'getSendInSeconds'
     ];
 
     /**
@@ -336,6 +348,8 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
         $this->setIfExists('sound', $data ?? [], null);
         $this->setIfExists('target', $data ?? [], null);
         $this->setIfExists('tags', $data ?? [], null);
+        $this->setIfExists('sendAt', $data ?? [], null);
+        $this->setIfExists('sendInSeconds', $data ?? [], null);
     }
 
     /**
@@ -398,6 +412,14 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
 
         if (!is_null($this->container['sound']) && (mb_strlen($this->container['sound']) < 1)) {
             $invalidProperties[] = "invalid value for 'sound', the character length must be bigger than or equal to 1.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] > 2592000)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be smaller than or equal to 2592000.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] < 1)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be bigger than or equal to 1.";
         }
 
         return $invalidProperties;
@@ -821,6 +843,68 @@ class PushNotificationRequest implements ModelInterface, ArrayAccess, \JsonSeria
             throw new \InvalidArgumentException('non-nullable tags cannot be null');
         }
         $this->container['tags'] = $tags;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendAt
+     *
+     * @return \DateTime|null
+     */
+    public function getSendAt()
+    {
+        return $this->container['sendAt'];
+    }
+
+    /**
+     * Sets sendAt
+     *
+     * @param \DateTime|null $sendAt Send the Push Notification at this time instead of now, up to 30 days ahead. Use ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`. The response is then `202` with a `schedule_id`. Send `send_at` or `send_in_seconds`, not both.
+     *
+     * @return self
+     */
+    public function setSendAt($sendAt)
+    {
+        if (is_null($sendAt)) {
+            throw new \InvalidArgumentException('non-nullable sendAt cannot be null');
+        }
+        $this->container['sendAt'] = $sendAt;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendInSeconds
+     *
+     * @return int|null
+     */
+    public function getSendInSeconds()
+    {
+        return $this->container['sendInSeconds'];
+    }
+
+    /**
+     * Sets sendInSeconds
+     *
+     * @param int|null $sendInSeconds Send the Push Notification after this many seconds instead of now, up to 30 days. It counts from when ActivitySmith gets the request, so your own clock does not matter. The response is then `202` with a `schedule_id`.
+     *
+     * @return self
+     */
+    public function setSendInSeconds($sendInSeconds)
+    {
+        if (is_null($sendInSeconds)) {
+            throw new \InvalidArgumentException('non-nullable sendInSeconds cannot be null');
+        }
+
+        if (($sendInSeconds > 2592000)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling PushNotificationRequest., must be smaller than or equal to 2592000.');
+        }
+        if (($sendInSeconds < 1)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling PushNotificationRequest., must be bigger than or equal to 1.');
+        }
+
+        $this->container['sendInSeconds'] = $sendInSeconds;
 
         return $this;
     }
