@@ -14,11 +14,18 @@ final class Notifications
     }
 
     /**
+     * Sends a Push Notification. With `sendAt` or `sendInSeconds` it is scheduled instead:
+     * the result is the scheduled send with its `schedule_id`, and nothing is sent yet.
+     * Use one of the two, not both.
+     *
      * @param array<int,array<string,mixed>>|null $actions
      * @param array<string,mixed>|null $target
      * @param array<int,string>|string|null $channels
      * @param array<int,string>|null $tags
      * @param string|null $sound A bundled sound id, `default` for the device's pick, or `none` for silence.
+     * @param string|\DateTimeInterface|null $sendAt Send it at this time, up to 30 days ahead.
+     *     Use a date-time or an ISO 8601 string with a time zone.
+     * @param int|null $sendInSeconds Send it this many seconds from now, up to 2592000 (30 days).
      */
     public function send(
         mixed $request = null,
@@ -34,7 +41,9 @@ final class Notifications
         array|\stdClass|null $metadata = null,
         ?string $icon = null,
         ?string $interruptionLevel = null,
-        ?string $sound = null
+        ?string $sound = null,
+        string|\DateTimeInterface|null $sendAt = null,
+        ?int $sendInSeconds = null
     ): mixed
     {
         $request = $this->buildRequest(
@@ -53,11 +62,14 @@ final class Notifications
                 'icon' => $icon,
                 'interruption_level' => $interruptionLevel,
                 'sound' => $sound,
+                'send_at' => Scheduled::formatSendAt($sendAt),
+                'send_in_seconds' => $sendInSeconds,
             ]
         );
         $normalized = Metadata::normalizeRequest($this->normalizeTargetChannels($request));
         $this->assertValidMediaActionsCombination($normalized);
         $this->assertValidInterruptionLevel($normalized);
+        $normalized = Scheduled::normalizeTiming($normalized);
 
         return $this->api->sendPushNotification($normalized);
     }
@@ -78,7 +90,9 @@ final class Notifications
         array|\stdClass|null $metadata = null,
         ?string $icon = null,
         ?string $interruptionLevel = null,
-        ?string $sound = null
+        ?string $sound = null,
+        string|\DateTimeInterface|null $sendAt = null,
+        ?int $sendInSeconds = null
     ): mixed {
         $pushNotificationRequest = $this->buildRequest(
             $pushNotificationRequest,
@@ -96,11 +110,14 @@ final class Notifications
                 'icon' => $icon,
                 'interruption_level' => $interruptionLevel,
                 'sound' => $sound,
+                'send_at' => Scheduled::formatSendAt($sendAt),
+                'send_in_seconds' => $sendInSeconds,
             ]
         );
         $normalized = Metadata::normalizeRequest($this->normalizeTargetChannels($pushNotificationRequest));
         $this->assertValidMediaActionsCombination($normalized);
         $this->assertValidInterruptionLevel($normalized);
+        $normalized = Scheduled::normalizeTiming($normalized);
 
         return $this->api->sendPushNotification(
             $normalized,
