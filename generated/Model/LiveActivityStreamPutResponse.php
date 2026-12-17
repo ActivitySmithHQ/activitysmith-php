@@ -477,7 +477,7 @@ class LiveActivityStreamPutResponse implements ModelInterface, ArrayAccess, \Jso
     /**
      * Sets operation
      *
-     * @param string $operation operation
+     * @param string $operation `paused` means the stream is paused: the update shows nothing, and resuming the stream shows the newest one.
      *
      * @return self
      */

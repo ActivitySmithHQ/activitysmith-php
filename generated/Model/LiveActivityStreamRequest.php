@@ -67,7 +67,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => '\ActivitySmith\Generated\Model\ChannelTarget',
         'tags' => 'string[]',
         'sound' => 'string',
-        'relevanceScore' => 'float'
+        'relevanceScore' => 'float',
+        'sendAt' => '\DateTime',
+        'sendInSeconds' => 'int'
     ];
 
     /**
@@ -87,7 +89,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => null,
         'tags' => null,
         'sound' => null,
-        'relevanceScore' => null
+        'relevanceScore' => null,
+        'sendAt' => 'date-time',
+        'sendInSeconds' => null
     ];
 
     /**
@@ -105,7 +109,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => false,
         'tags' => false,
         'sound' => false,
-        'relevanceScore' => false
+        'relevanceScore' => false,
+        'sendAt' => false,
+        'sendInSeconds' => false
     ];
 
     /**
@@ -203,7 +209,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => 'target',
         'tags' => 'tags',
         'sound' => 'sound',
-        'relevanceScore' => 'relevance_score'
+        'relevanceScore' => 'relevance_score',
+        'sendAt' => 'send_at',
+        'sendInSeconds' => 'send_in_seconds'
     ];
 
     /**
@@ -221,7 +229,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => 'setTarget',
         'tags' => 'setTags',
         'sound' => 'setSound',
-        'relevanceScore' => 'setRelevanceScore'
+        'relevanceScore' => 'setRelevanceScore',
+        'sendAt' => 'setSendAt',
+        'sendInSeconds' => 'setSendInSeconds'
     ];
 
     /**
@@ -239,7 +249,9 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         'target' => 'getTarget',
         'tags' => 'getTags',
         'sound' => 'getSound',
-        'relevanceScore' => 'getRelevanceScore'
+        'relevanceScore' => 'getRelevanceScore',
+        'sendAt' => 'getSendAt',
+        'sendInSeconds' => 'getSendInSeconds'
     ];
 
     /**
@@ -309,6 +321,8 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         $this->setIfExists('tags', $data ?? [], null);
         $this->setIfExists('sound', $data ?? [], null);
         $this->setIfExists('relevanceScore', $data ?? [], null);
+        $this->setIfExists('sendAt', $data ?? [], null);
+        $this->setIfExists('sendInSeconds', $data ?? [], null);
     }
 
     /**
@@ -363,6 +377,14 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
 
         if (!is_null($this->container['relevanceScore']) && ($this->container['relevanceScore'] < 0)) {
             $invalidProperties[] = "invalid value for 'relevanceScore', must be bigger than or equal to 0.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] > 2592000)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be smaller than or equal to 2592000.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] < 1)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be bigger than or equal to 1.";
         }
 
         return $invalidProperties;
@@ -670,6 +692,68 @@ class LiveActivityStreamRequest implements ModelInterface, ArrayAccess, \JsonSer
         }
 
         $this->container['relevanceScore'] = $relevanceScore;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendAt
+     *
+     * @return \DateTime|null
+     */
+    public function getSendAt()
+    {
+        return $this->container['sendAt'];
+    }
+
+    /**
+     * Sets sendAt
+     *
+     * @param \DateTime|null $sendAt Apply this update later, at this time: ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`, up to 30 days ahead. The response is then `202` with a `schedule_id`, and nothing happens until that time. Send `send_at` or `send_in_seconds`, not both.
+     *
+     * @return self
+     */
+    public function setSendAt($sendAt)
+    {
+        if (is_null($sendAt)) {
+            throw new \InvalidArgumentException('non-nullable sendAt cannot be null');
+        }
+        $this->container['sendAt'] = $sendAt;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendInSeconds
+     *
+     * @return int|null
+     */
+    public function getSendInSeconds()
+    {
+        return $this->container['sendInSeconds'];
+    }
+
+    /**
+     * Sets sendInSeconds
+     *
+     * @param int|null $sendInSeconds Apply this update later, after this many seconds, up to 30 days. Use it when you do not know the current time. The response is then `202` with a `schedule_id`, and nothing happens until that time.
+     *
+     * @return self
+     */
+    public function setSendInSeconds($sendInSeconds)
+    {
+        if (is_null($sendInSeconds)) {
+            throw new \InvalidArgumentException('non-nullable sendInSeconds cannot be null');
+        }
+
+        if (($sendInSeconds > 2592000)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling LiveActivityStreamRequest., must be smaller than or equal to 2592000.');
+        }
+        if (($sendInSeconds < 1)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling LiveActivityStreamRequest., must be bigger than or equal to 1.');
+        }
+
+        $this->container['sendInSeconds'] = $sendInSeconds;
 
         return $this;
     }

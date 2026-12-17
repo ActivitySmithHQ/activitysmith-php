@@ -64,7 +64,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => '\ActivitySmith\Generated\Model\LiveActivityAction',
         'secondaryAction' => '\ActivitySmith\Generated\Model\LiveActivityAction',
         'alert' => '\ActivitySmith\Generated\Model\AlertPayload',
-        'sound' => 'string'
+        'sound' => 'string',
+        'sendAt' => '\DateTime',
+        'sendInSeconds' => 'int'
     ];
 
     /**
@@ -81,7 +83,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => null,
         'secondaryAction' => null,
         'alert' => null,
-        'sound' => null
+        'sound' => null,
+        'sendAt' => 'date-time',
+        'sendInSeconds' => null
     ];
 
     /**
@@ -96,7 +100,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => false,
         'secondaryAction' => false,
         'alert' => false,
-        'sound' => false
+        'sound' => false,
+        'sendAt' => false,
+        'sendInSeconds' => false
     ];
 
     /**
@@ -191,7 +197,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => 'action',
         'secondaryAction' => 'secondary_action',
         'alert' => 'alert',
-        'sound' => 'sound'
+        'sound' => 'sound',
+        'sendAt' => 'send_at',
+        'sendInSeconds' => 'send_in_seconds'
     ];
 
     /**
@@ -206,7 +214,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => 'setAction',
         'secondaryAction' => 'setSecondaryAction',
         'alert' => 'setAlert',
-        'sound' => 'setSound'
+        'sound' => 'setSound',
+        'sendAt' => 'setSendAt',
+        'sendInSeconds' => 'setSendInSeconds'
     ];
 
     /**
@@ -221,7 +231,9 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         'action' => 'getAction',
         'secondaryAction' => 'getSecondaryAction',
         'alert' => 'getAlert',
-        'sound' => 'getSound'
+        'sound' => 'getSound',
+        'sendAt' => 'getSendAt',
+        'sendInSeconds' => 'getSendInSeconds'
     ];
 
     /**
@@ -288,6 +300,8 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         $this->setIfExists('secondaryAction', $data ?? [], null);
         $this->setIfExists('alert', $data ?? [], null);
         $this->setIfExists('sound', $data ?? [], null);
+        $this->setIfExists('sendAt', $data ?? [], null);
+        $this->setIfExists('sendInSeconds', $data ?? [], null);
     }
 
     /**
@@ -327,6 +341,14 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
 
         if (!is_null($this->container['sound']) && (mb_strlen($this->container['sound']) < 1)) {
             $invalidProperties[] = "invalid value for 'sound', the character length must be bigger than or equal to 1.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] > 2592000)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be smaller than or equal to 2592000.";
+        }
+
+        if (!is_null($this->container['sendInSeconds']) && ($this->container['sendInSeconds'] < 1)) {
+            $invalidProperties[] = "invalid value for 'sendInSeconds', must be bigger than or equal to 1.";
         }
 
         return $invalidProperties;
@@ -540,6 +562,68 @@ class LiveActivityStreamDeleteRequest implements ModelInterface, ArrayAccess, \J
         }
 
         $this->container['sound'] = $sound;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendAt
+     *
+     * @return \DateTime|null
+     */
+    public function getSendAt()
+    {
+        return $this->container['sendAt'];
+    }
+
+    /**
+     * Sets sendAt
+     *
+     * @param \DateTime|null $sendAt End the stream later, at this time: ISO 8601 with a time zone, such as `2027-01-05T09:00:00Z`, up to 30 days ahead. The response is then `202` with a `schedule_id`, and nothing happens until that time. Send `send_at` or `send_in_seconds`, not both.
+     *
+     * @return self
+     */
+    public function setSendAt($sendAt)
+    {
+        if (is_null($sendAt)) {
+            throw new \InvalidArgumentException('non-nullable sendAt cannot be null');
+        }
+        $this->container['sendAt'] = $sendAt;
+
+        return $this;
+    }
+
+    /**
+     * Gets sendInSeconds
+     *
+     * @return int|null
+     */
+    public function getSendInSeconds()
+    {
+        return $this->container['sendInSeconds'];
+    }
+
+    /**
+     * Sets sendInSeconds
+     *
+     * @param int|null $sendInSeconds End the stream later, after this many seconds, up to 30 days. Use it when you do not know the current time. The response is then `202` with a `schedule_id`, and nothing happens until that time.
+     *
+     * @return self
+     */
+    public function setSendInSeconds($sendInSeconds)
+    {
+        if (is_null($sendInSeconds)) {
+            throw new \InvalidArgumentException('non-nullable sendInSeconds cannot be null');
+        }
+
+        if (($sendInSeconds > 2592000)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling LiveActivityStreamDeleteRequest., must be smaller than or equal to 2592000.');
+        }
+        if (($sendInSeconds < 1)) {
+            throw new \InvalidArgumentException('invalid value for $sendInSeconds when calling LiveActivityStreamDeleteRequest., must be bigger than or equal to 1.');
+        }
+
+        $this->container['sendInSeconds'] = $sendInSeconds;
 
         return $this;
     }
