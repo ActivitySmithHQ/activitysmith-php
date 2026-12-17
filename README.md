@@ -766,6 +766,84 @@ Pass `0` to clear the badge.
 $activitysmith->badgeCount(0);
 ```
 
+## Scheduling
+
+Send a Push Notification or a Live Activity update later instead of right now. ActivitySmith stores the request and sends it at the time you pick, so your script can exit right after it schedules. See [Scheduling](https://activitysmith.com/docs/scheduling) for how scheduled sends work.
+
+### Schedule a Push Notification
+
+Add `sendInSeconds` to send it after a delay:
+
+```php
+$scheduled = $activitysmith->notifications->send(
+    title: 'Standup in 5 minutes',
+    sendInSeconds: 300,
+);
+
+echo $scheduled->getScheduleId();
+```
+
+Nothing is sent yet. The result is the scheduled send. Keep its schedule ID to check on it or cancel it.
+
+To send at an exact time, pass `sendAt` instead, as a `DateTimeInterface` or an ISO 8601 time with a time zone. Choose a time up to 30 days ahead. Send `sendAt` or `sendInSeconds`, not both.
+
+```php
+$activitysmith->notifications->send(
+    title: 'Your trial ends tomorrow',
+    sendAt: new DateTimeImmutable('2027-01-05T09:00:00Z'),
+);
+```
+
+### Schedule Live Activity Updates
+
+`stream` and `endStream` take the same arguments. This starts a 15-minute timer in one minute and ends it 16 minutes from now:
+
+```php
+$activitysmith->liveActivities->stream(
+    'standup-timer',
+    contentState: LiveActivityContentState::make(
+        title: 'Standup',
+        type: 'timer',
+        durationSeconds: 900,
+    ),
+    sendInSeconds: 60,
+);
+
+$activitysmith->liveActivities->endStream(
+    'standup-timer',
+    sendInSeconds: 960,
+);
+```
+
+Updates to the same stream go out in order of their send times.
+
+### List and Cancel Scheduled Sends
+
+List what is still waiting:
+
+```php
+$result = $activitysmith->scheduled->list(status: 'scheduled');
+
+foreach ($result->getScheduled() as $send) {
+    echo $send->getScheduleId() . ' ' . $send->getKind() . PHP_EOL;
+}
+```
+
+Cancel a scheduled send before it goes out:
+
+```php
+$activitysmith->scheduled->cancel('sch_4f2a9c1e7b3d5a8e6c0f1b2d');
+```
+
+After it goes out, `get` shows the result, such as the `notification_id` it created:
+
+```php
+$send = $activitysmith->scheduled->get('sch_4f2a9c1e7b3d5a8e6c0f1b2d');
+
+echo $send->getStatus() . PHP_EOL;
+echo json_encode($send->getResult()) . PHP_EOL;
+```
+
 ## Metadata
 
 Metadata adds extra information to Push Notification and Live Activity details in ActivitySmith. It does not appear in the notification or Live Activity on your device.
