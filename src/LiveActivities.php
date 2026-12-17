@@ -209,6 +209,15 @@ final class LiveActivities
         return $this->api->endLiveActivity($request);
     }
 
+    /**
+     * Starts or updates the Live Activity for this stream. With `sendAt` or `sendInSeconds`
+     * the update is scheduled instead: the result is the scheduled send with its `schedule_id`.
+     * Use one of the two, not both.
+     *
+     * @param string|\DateTimeInterface|null $sendAt Send it at this time, up to 30 days ahead.
+     *     Use a date-time or an ISO 8601 string with a time zone.
+     * @param int|null $sendInSeconds Send it this many seconds from now, up to 2592000 (30 days).
+     */
     public function stream(
         mixed $streamKey,
         mixed $request = null,
@@ -239,7 +248,9 @@ final class LiveActivities
         ?string $sound = null,
         string|\DateTimeInterface|null $timerStartAt = null,
         string|\DateTimeInterface|null $timerEndAt = null,
-        int|float|null $relevanceScore = null
+        int|float|null $relevanceScore = null,
+        string|\DateTimeInterface|null $sendAt = null,
+        ?int $sendInSeconds = null
     ): mixed
     {
         $request = $this->buildRequest($request, $contentState, [
@@ -271,15 +282,26 @@ final class LiveActivities
             'metadata' => $metadata,
             'sound' => $sound,
             'relevance_score' => $relevanceScore,
+            'send_at' => Scheduled::formatSendAt($sendAt),
+            'send_in_seconds' => $sendInSeconds,
         ]);
 
         $request = Metadata::normalizeRequest($request);
         return $this->api->reconcileLiveActivityStream(
             $streamKey,
-            $this->normalizeTargetChannels($request)
+            Scheduled::normalizeTiming($this->normalizeTargetChannels($request))
         );
     }
 
+    /**
+     * Ends the Live Activity for this stream. With `sendAt` or `sendInSeconds` the end is
+     * scheduled instead: the result is the scheduled send with its `schedule_id`.
+     * Use one of the two, not both.
+     *
+     * @param string|\DateTimeInterface|null $sendAt End it at this time, up to 30 days ahead.
+     *     Use a date-time or an ISO 8601 string with a time zone.
+     * @param int|null $sendInSeconds End it this many seconds from now, up to 2592000 (30 days).
+     */
     public function endStream(
         mixed $streamKey,
         mixed $request = null,
@@ -308,7 +330,9 @@ final class LiveActivities
         array|\stdClass|null $metadata = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $timerStartAt = null,
-        string|\DateTimeInterface|null $timerEndAt = null
+        string|\DateTimeInterface|null $timerEndAt = null,
+        string|\DateTimeInterface|null $sendAt = null,
+        ?int $sendInSeconds = null
     ): mixed
     {
         $request = $this->buildRequest($request, $contentState, [
@@ -338,9 +362,14 @@ final class LiveActivities
             'tags' => $tags,
             'metadata' => $metadata,
             'sound' => $sound,
+            'send_at' => Scheduled::formatSendAt($sendAt),
+            'send_in_seconds' => $sendInSeconds,
         ]);
 
-        return $this->api->endLiveActivityStream($streamKey, Metadata::normalizeRequest($request));
+        return $this->api->endLiveActivityStream(
+            $streamKey,
+            Scheduled::normalizeTiming(Metadata::normalizeRequest($request))
+        );
     }
 
     // Backward-compatible aliases.
@@ -375,7 +404,9 @@ final class LiveActivities
     ): mixed {
         return $this->api->reconcileLiveActivityStream(
             $streamKey,
-            Metadata::normalizeRequest($this->normalizeTargetChannels($liveActivityStreamRequest)),
+            Scheduled::normalizeTiming(
+                Metadata::normalizeRequest($this->normalizeTargetChannels($liveActivityStreamRequest))
+            ),
             $contentType
         );
     }
@@ -387,7 +418,7 @@ final class LiveActivities
     ): mixed {
         return $this->api->endLiveActivityStream(
             $streamKey,
-            Metadata::normalizeRequest($liveActivityStreamDeleteRequest),
+            Scheduled::normalizeTiming(Metadata::normalizeRequest($liveActivityStreamDeleteRequest)),
             $contentType
         );
     }

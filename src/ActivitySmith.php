@@ -21,6 +21,7 @@ final class ActivitySmith
     private const METRICS_API_CLASS = 'ActivitySmith\\Generated\\Api\\MetricsApi';
     private const APP_ICON_BADGES_API_CLASS = 'ActivitySmith\\Generated\\Api\\AppIconBadgesApi';
     private const DEVICES_API_CLASS = 'ActivitySmith\\Generated\\Api\\DevicesApi';
+    private const SCHEDULING_API_CLASS = 'ActivitySmith\\Generated\\Api\\SchedulingApi';
     private const SDK_HEADER_NAME = 'X-ActivitySmith-SDK';
 
     /** @var Notifications */
@@ -34,6 +35,9 @@ final class ActivitySmith
 
     /** @var Devices */
     public $devices;
+
+    /** @var Scheduled */
+    public $scheduled;
 
     private $appIconBadges;
 
@@ -54,6 +58,7 @@ final class ActivitySmith
         $metricsApiClass = self::METRICS_API_CLASS;
         $appIconBadgesApiClass = self::APP_ICON_BADGES_API_CLASS;
         $devicesApiClass = self::DEVICES_API_CLASS;
+        $schedulingApiClass = self::SCHEDULING_API_CLASS;
 
         $configuration = $configurationClass::getDefaultConfiguration();
         $configuration->setAccessToken($apiKey);
@@ -75,6 +80,7 @@ final class ActivitySmith
         $this->liveActivities = new LiveActivities(new $liveApiClass($httpClient, $configuration));
         $this->metrics = new Metrics(new $metricsApiClass($httpClient, $configuration));
         $this->devices = new Devices(new $devicesApiClass($httpClient, $configuration));
+        $this->scheduled = new Scheduled(new $schedulingApiClass($httpClient, $configuration));
         $this->appIconBadges = new $appIconBadgesApiClass($httpClient, $configuration);
     }
 
@@ -120,6 +126,7 @@ final class ActivitySmith
             || !class_exists(self::METRICS_API_CLASS)
             || !class_exists(self::APP_ICON_BADGES_API_CLASS)
             || !class_exists(self::DEVICES_API_CLASS)
+            || !class_exists(self::SCHEDULING_API_CLASS)
         ) {
             throw new RuntimeException(
                 'Generated PHP client not found. Run SDK regeneration so /generated contains OpenAPI output.'
