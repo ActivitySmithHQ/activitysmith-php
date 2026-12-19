@@ -35,6 +35,7 @@ use \ActivitySmith\Generated\ObjectSerializer;
  * ChannelTarget Class Doc Comment
  *
  * @category Class
+ * @description Who gets the delivery. Send channels, or on a Push Notification send, users. Omit target to reach every device the API key allows.
  * @package  ActivitySmith\Generated
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech
@@ -57,7 +58,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var string[]
       */
     protected static $openAPITypes = [
-        'channels' => 'string[]'
+        'channels' => 'string[]',
+        'users' => 'string[]'
     ];
 
     /**
@@ -68,7 +70,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
       * @psalm-var array<string, string|null>
       */
     protected static $openAPIFormats = [
-        'channels' => null
+        'channels' => null,
+        'users' => 'email'
     ];
 
     /**
@@ -77,7 +80,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
       * @var boolean[]
       */
     protected static array $openAPINullables = [
-        'channels' => false
+        'channels' => false,
+        'users' => false
     ];
 
     /**
@@ -166,7 +170,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $attributeMap = [
-        'channels' => 'channels'
+        'channels' => 'channels',
+        'users' => 'users'
     ];
 
     /**
@@ -175,7 +180,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $setters = [
-        'channels' => 'setChannels'
+        'channels' => 'setChannels',
+        'users' => 'setUsers'
     ];
 
     /**
@@ -184,7 +190,8 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
      * @var string[]
      */
     protected static $getters = [
-        'channels' => 'getChannels'
+        'channels' => 'getChannels',
+        'users' => 'getUsers'
     ];
 
     /**
@@ -245,6 +252,7 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
     public function __construct(?array $data = null)
     {
         $this->setIfExists('channels', $data ?? [], null);
+        $this->setIfExists('users', $data ?? [], null);
     }
 
     /**
@@ -274,11 +282,16 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
     {
         $invalidProperties = [];
 
-        if ($this->container['channels'] === null) {
-            $invalidProperties[] = "'channels' can't be null";
-        }
-        if ((count($this->container['channels']) < 1)) {
+        if (!is_null($this->container['channels']) && (count($this->container['channels']) < 1)) {
             $invalidProperties[] = "invalid value for 'channels', number of items must be greater than or equal to 1.";
+        }
+
+        if (!is_null($this->container['users']) && (count($this->container['users']) > 100)) {
+            $invalidProperties[] = "invalid value for 'users', number of items must be less than or equal to 100.";
+        }
+
+        if (!is_null($this->container['users']) && (count($this->container['users']) < 1)) {
+            $invalidProperties[] = "invalid value for 'users', number of items must be greater than or equal to 1.";
         }
 
         return $invalidProperties;
@@ -299,7 +312,7 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Gets channels
      *
-     * @return string[]
+     * @return string[]|null
      */
     public function getChannels()
     {
@@ -309,7 +322,7 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
     /**
      * Sets channels
      *
-     * @param string[] $channels Channel slugs. When omitted, API key scope determines recipients.
+     * @param string[]|null $channels Channel slugs. When omitted, API key scope determines recipients.
      *
      * @return self
      */
@@ -324,6 +337,40 @@ class ChannelTarget implements ModelInterface, ArrayAccess, \JsonSerializable
             throw new \InvalidArgumentException('invalid length for $channels when calling ChannelTarget., number of items must be greater than or equal to 1.');
         }
         $this->container['channels'] = $channels;
+
+        return $this;
+    }
+
+    /**
+     * Gets users
+     *
+     * @return string[]|null
+     */
+    public function getUsers()
+    {
+        return $this->container['users'];
+    }
+
+    /**
+     * Sets users
+     *
+     * @param string[]|null $users Emails of team members on the account. Only their devices get the Push Notification. Supported only by POST /push-notification; every other request returns 400. Cannot be combined with channels. An email that belongs to no team member returns 400 with invalid_users. A channel-scoped API key reaches a named team member only on devices in its assigned channels.
+     *
+     * @return self
+     */
+    public function setUsers($users)
+    {
+        if (is_null($users)) {
+            throw new \InvalidArgumentException('non-nullable users cannot be null');
+        }
+
+        if ((count($users) > 100)) {
+            throw new \InvalidArgumentException('invalid value for $users when calling ChannelTarget., number of items must be less than or equal to 100.');
+        }
+        if ((count($users) < 1)) {
+            throw new \InvalidArgumentException('invalid length for $users when calling ChannelTarget., number of items must be greater than or equal to 1.');
+        }
+        $this->container['users'] = $users;
 
         return $this;
     }
