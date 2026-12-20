@@ -15,7 +15,7 @@ Building with Laravel? Use the [Laravel SDK](https://activitysmith.com/docs/sdks
 ## Quickstart
 
 1. [Create an API key](https://activitysmith.com/app/keys)
-2. Set `ACTIVITYSMITH_API_KEY` or pass it directly to `ActivitySmith`.
+2. Pass the API key into `ActivitySmith`.
 
 ```php
 <?php
