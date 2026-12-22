@@ -26,6 +26,8 @@ final class Notifications
      * @param string|\DateTimeInterface|null $sendAt Send it at this time, up to 30 days ahead.
      *     Use a date-time or an ISO 8601 string with a time zone.
      * @param int|null $sendInSeconds Send it this many seconds from now, up to 2592000 (30 days).
+     * @param array<int,string>|string|null $users Team member emails. Only their devices get the
+     *     Push Notification. Use either `channels` or `users`, not both.
      */
     public function send(
         mixed $request = null,
@@ -43,7 +45,8 @@ final class Notifications
         ?string $interruptionLevel = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $sendAt = null,
-        ?int $sendInSeconds = null
+        ?int $sendInSeconds = null,
+        array|string|null $users = null
     ): mixed
     {
         $request = $this->buildRequest(
@@ -64,9 +67,10 @@ final class Notifications
                 'sound' => $sound,
                 'send_at' => Scheduled::formatSendAt($sendAt),
                 'send_in_seconds' => $sendInSeconds,
+                'users' => $users,
             ]
         );
-        $normalized = Metadata::normalizeRequest($this->normalizeTargetChannels($request));
+        $normalized = Metadata::normalizeRequest($this->normalizeTarget($request));
         $this->assertValidMediaActionsCombination($normalized);
         $this->assertValidInterruptionLevel($normalized);
         $normalized = Scheduled::normalizeTiming($normalized);
@@ -92,7 +96,8 @@ final class Notifications
         ?string $interruptionLevel = null,
         ?string $sound = null,
         string|\DateTimeInterface|null $sendAt = null,
-        ?int $sendInSeconds = null
+        ?int $sendInSeconds = null,
+        array|string|null $users = null
     ): mixed {
         $pushNotificationRequest = $this->buildRequest(
             $pushNotificationRequest,
@@ -112,9 +117,10 @@ final class Notifications
                 'sound' => $sound,
                 'send_at' => Scheduled::formatSendAt($sendAt),
                 'send_in_seconds' => $sendInSeconds,
+                'users' => $users,
             ]
         );
-        $normalized = Metadata::normalizeRequest($this->normalizeTargetChannels($pushNotificationRequest));
+        $normalized = Metadata::normalizeRequest($this->normalizeTarget($pushNotificationRequest));
         $this->assertValidMediaActionsCombination($normalized);
         $this->assertValidInterruptionLevel($normalized);
         $normalized = Scheduled::normalizeTiming($normalized);
@@ -223,29 +229,86 @@ final class Notifications
         return array_merge($request, $fields);
     }
 
-    private function normalizeTargetChannels(mixed $request): mixed
+    /**
+     * Moves top-level `channels` or `users` into `target`. An explicit `target` is sent as given.
+     */
+    private function normalizeTarget(mixed $request): mixed
     {
-        if (!is_array($request) || array_key_exists('target', $request) || !array_key_exists('channels', $request)) {
+        $this->assertSingleAudience($request);
+
+        if (!is_array($request)) {
             return $request;
         }
 
-        $channels = $request['channels'];
-        unset($request['channels']);
-
-        if (is_string($channels)) {
-            $channels = array_values(
-                array_filter(
-                    array_map('trim', explode(',', $channels)),
-                    static fn (string $channel): bool => $channel !== ''
-                )
-            );
+        if (array_key_exists('users', $request)) {
+            if ($request['users'] === null) {
+                unset($request['users']);
+            } else {
+                $request['users'] = self::toList($request['users']);
+                if ($request['users'] === []) {
+                    throw new InvalidArgumentException('ActivitySmith: users must list at least one team member email');
+                }
+            }
         }
 
-        if (is_array($channels) && $channels !== []) {
-            $request['target'] = ['channels' => $channels];
+        if (array_key_exists('target', $request)) {
+            return $request;
+        }
+
+        if (array_key_exists('channels', $request)) {
+            $channels = self::toList($request['channels']);
+            unset($request['channels']);
+
+            if (is_array($channels) && $channels !== []) {
+                $request['target'] = ['channels' => $channels];
+            }
+        }
+
+        if (array_key_exists('users', $request)) {
+            $request['target'] = ['users' => $request['users']];
+            unset($request['users']);
         }
 
         return $request;
+    }
+
+    private function assertSingleAudience(mixed $request): void
+    {
+        $target = $this->getRequestField($request, 'target');
+        $hasChannels = self::isFilled($this->getRequestField($request, 'channels'))
+            || self::isFilled($this->getRequestField($target, 'channels'));
+        $hasUsers = self::isFilled($this->getRequestField($request, 'users'))
+            || self::isFilled($this->getRequestField($target, 'users'));
+
+        if ($hasChannels && $hasUsers) {
+            throw new InvalidArgumentException('ActivitySmith: send either channels or users, not both');
+        }
+    }
+
+    /**
+     * Turns a comma-separated string into a list. Arrays are returned as given.
+     */
+    private static function toList(mixed $value): mixed
+    {
+        if (!is_string($value)) {
+            return $value;
+        }
+
+        return array_values(
+            array_filter(
+                array_map('trim', explode(',', $value)),
+                static fn (string $item): bool => $item !== ''
+            )
+        );
+    }
+
+    private static function isFilled(mixed $value): bool
+    {
+        if (is_string($value)) {
+            return trim(str_replace(',', '', $value)) !== '';
+        }
+
+        return is_countable($value) ? count($value) > 0 : $value !== null;
     }
 
     private function assertValidMediaActionsCombination(mixed $request): void
