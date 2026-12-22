@@ -189,21 +189,47 @@ final class UsersTargetTest extends TestCase
 
     public function testEmptyUsersFailsInsteadOfReachingEveryone(): void
     {
-        foreach ([[], '', ' , '] as $users) {
+        $cases = [
+            'named empty array' => static fn (ActivitySmith $a) => $a->notifications->send(title: 'Build Failed', users: []),
+            'named empty string' => static fn (ActivitySmith $a) => $a->notifications->send(title: 'Build Failed', users: ''),
+            'named commas only' => static fn (ActivitySmith $a) => $a->notifications->sendPushNotification(title: 'Build Failed', users: ' , '),
+            'array request' => static fn (ActivitySmith $a) => $a->notifications->send(['title' => 'Build Failed', 'users' => []]),
+            'explicit target' => static fn (ActivitySmith $a) => $a->notifications->send(
+                title: 'Build Failed',
+                target: ['users' => []]
+            ),
+            'model target' => static fn (ActivitySmith $a) => $a->notifications->send(new PushNotificationRequest([
+                'title' => 'Build Failed',
+                'target' => new ChannelTarget(['users' => []]),
+            ])),
+        ];
+
+        foreach ($cases as $name => $call) {
             $handler = new MockHandler([self::sent()]);
             $activitysmith = new ActivitySmith('test-api-key', ['handler' => $handler]);
 
             try {
-                $activitysmith->notifications->send(title: 'Build Failed', users: $users);
-                $this->fail('Expected an InvalidArgumentException');
+                $call($activitysmith);
+                $this->fail("{$name}: expected an InvalidArgumentException");
             } catch (InvalidArgumentException $exception) {
                 $this->assertSame(
-                    'ActivitySmith: users must list at least one team member email',
-                    $exception->getMessage()
+                    'ActivitySmith: users must contain at least one email',
+                    $exception->getMessage(),
+                    $name
                 );
             }
-            $this->assertNull($handler->getLastRequest());
+            $this->assertNull($handler->getLastRequest(), "{$name}: nothing is sent");
         }
+    }
+
+    public function testEmptyChannelsStillMeanTheWholeAccount(): void
+    {
+        $handler = new MockHandler([self::sent()]);
+        $activitysmith = new ActivitySmith('test-api-key', ['handler' => $handler]);
+
+        $activitysmith->notifications->send(title: 'Build Failed', channels: []);
+
+        $this->assertSame(['title' => 'Build Failed'], self::body($handler->getLastRequest()));
     }
 
     public function testEmptyChannelsWithUsersSendsToUsers(): void

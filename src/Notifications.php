@@ -246,7 +246,7 @@ final class Notifications
             } else {
                 $request['users'] = self::toList($request['users']);
                 if ($request['users'] === []) {
-                    throw new InvalidArgumentException('ActivitySmith: users must list at least one team member email');
+                    throw new InvalidArgumentException('ActivitySmith: users must contain at least one email');
                 }
             }
         }
@@ -282,6 +282,12 @@ final class Notifications
 
         if ($hasChannels && $hasUsers) {
             throw new InvalidArgumentException('ActivitySmith: send either channels or users, not both');
+        }
+
+        // An empty list must never fall back to the whole account.
+        $targetUsers = $this->getRequestField($target, 'users');
+        if (is_countable($targetUsers) && count($targetUsers) === 0) {
+            throw new InvalidArgumentException('ActivitySmith: users must contain at least one email');
         }
     }
 
